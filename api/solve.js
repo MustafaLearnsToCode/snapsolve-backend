@@ -5,9 +5,8 @@
 // structurally impossible: the worst case is a 429 until the quota resets.
 
 const ALLOWED_EXTENSION_IDS = [
-  "dgjmpooifhfhfakmoipdnppnfojkfikf",
-  "pcknamdbbhgfdclmfpplbldhaknjlgnl"  // SnapSolve, published
-  // add your unpacked dev extension id here while testing locally
+  "dgjmpooifhfhfakmoipdnppnfojkfikf", // published store version
+  "pcknamdbbhgfdclmfpplbldhaknjlgnl"  // local dev copy
 ];
 
 const DAILY_LIMIT_PER_INSTALL = 20;
@@ -115,7 +114,7 @@ export default async function handler(req, res) {
 
   try {
     const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${apiKey}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -135,6 +134,15 @@ export default async function handler(req, res) {
     const data = await geminiRes.json();
 
     if (!data.candidates || !data.candidates[0]) {
+      // Surface the real upstream error in Vercel logs for debugging
+      console.error("Gemini rejected request:", JSON.stringify({
+        httpStatus: geminiRes.status,
+        error: data.error,
+        promptFeedback: data.promptFeedback,
+        finishReason: data.candidates?.[0]?.finishReason,
+        imageBytes: image.length
+      }));
+
       const code = data.error?.code;
       if (code === 429) {
         return res.status(429).json({
@@ -151,7 +159,8 @@ export default async function handler(req, res) {
       }
       return res.status(502).json({
         error: "upstream_error",
-        message: "Couldn't read that one. Try selecting the problem again."
+        message: "Couldn't read that one. Try selecting the problem again.",
+        debug: data.error?.message || data.promptFeedback || "no error field returned"
       });
     }
 
