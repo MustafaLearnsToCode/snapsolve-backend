@@ -6,7 +6,8 @@
 
 const ALLOWED_EXTENSION_IDS = [
   "dgjmpooifhfhfakmoipdnppnfojkfikf", // published store version
-  "pcknamdbbhgfdclmfpplbldhaknjlgnl"  // local dev copy
+  "pcknamdbbhgfdclmfpplbldhaknjlgnl", // local dev copy
+  "jlondammppmgfphfkdbloilnfbjaeipn"
 ];
 
 const DAILY_LIMIT_PER_INSTALL = 20;
