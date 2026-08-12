@@ -5,7 +5,8 @@
 // structurally impossible: the worst case is a 429 until the quota resets.
 
 const ALLOWED_EXTENSION_IDS = [
-  "dgjmpooifhfhfakmoipdnppnfojkfikf" // SnapSolve, published
+  "dgjmpooifhfhfakmoipdnppnfojkfikf",
+  "pcknamdbbhgfdclmfpplbldhaknjlgnl"  // SnapSolve, published
   // add your unpacked dev extension id here while testing locally
 ];
 
